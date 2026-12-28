@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual PDF Editor: merge, reorder and sign PDFs in your browser</title>
+<meta name="description" content="Open PDFs and pictures, put the pages in order, add text, highlights and a signature, and save. Your files stay on your device.">
+<link rel="canonical" href="https://pdf.shalomkarr.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pdf.shalomkarr.com/">
+<meta property="og:title" content="Visual PDF Editor">
+<meta property="og:description" content="Merge, reorder, mark up and sign PDFs in your browser. Your files stay on your device.">
+<meta property="og:image" content="https://pdf.shalomkarr.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PDF pages laid out on a green cutting mat in the Visual PDF Editor">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Visual PDF Editor">
+<meta name="twitter:description" content="Merge, reorder, mark up and sign PDFs in your browser. Your files stay on your device.">
+<meta name="twitter:image" content="https://pdf.shalomkarr.com/og.png">
+<meta name="theme-color" content="#24695b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preload" href="vendor/fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/sortable.min.js" defer></script>
+<script src="js/app.js" type="module"></script>
+</head>
+<body data-mode="start">
+<svg class="defs" aria-hidden="true">
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10a8 8 0 1 1-.5 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M20 4v6h-6M19.500 10a8 8 0 1 0 .5 5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+  <symbol id="i-halve" viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6zM12 2v20"/></symbol>
+  <symbol id="i-earlier" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-later" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-moveto" viewBox="0 0 24 24"><path d="M4 4v16M20 12H9m5-5-5 5 5 5"/></symbol>
+  <symbol id="i-extract" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="m5 3 14 8-6 2-3 6z"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="m9 11 7-7 5 5-7 7zM9 11l-2 5 2 2 5-2M3 21h8"/></symbol>
+  <symbol id="i-ink" viewBox="0 0 24 24"><path d="M3 17c4-12 7-12 7-6s-3 8 0 8 5-10 7-10-1 7 4 6"/></symbol>
+  <symbol id="i-picture" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4M15.500 9h.01"/></symbol>
+  <symbol id="i-sign" viewBox="0 0 24 24"><path d="M3 15c3 0 6-11 9-11 3 0-5 12-2 12 2 0 3-4 5-4 1 0 0 3 2 3h3M3 20h18"/></symbol>
+  <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M9 13c1-3-1-4-1-6a4 4 0 0 1 8 0c0 2-2 3-1 6M5 13h14v4H5zM5 21h14"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+</svg>
+
+<!-- Start -->
+<header class="top" data-in="start">
+  <a class="brand" href="/"><img src="favicon.svg" alt="" width="30" height="30">Visual PDF Editor</a>
+  <nav aria-label="Site"><a href="#how">How it works</a><a href="#limits">Limits</a><a href="https://github.com/Shalom-Karr/SK-PDF">Source code</a></nav>
+</header>
+
+<main id="start" data-in="start">
+  <section class="hero mat">
+    <div class="pitch">
+      <h1>Put your PDF pages in order, right on the table</h1>
+      <p>Merge, rearrange, mark up and sign PDFs and pictures in this browser. Your files are never uploaded.</p>
+      <div class="go">
+        <button type="button" class="main" data-open><svg><use href="#i-add"/></svg>Choose files</button>
+        <button type="button" class="plain" id="sample">Try it with a sample</button>
+      </div>
+      <p class="small">Or drop PDFs and pictures anywhere on this page.</p>
+      <div id="again" hidden>
+        <p><b>Your last work is still on this device:</b> <span id="lastname"></span></p>
+        <button type="button" class="plain" id="resume">Continue it</button>
+        <button type="button" class="plain" id="discard">Delete it</button>
+      </div>
+    </div>
+    <div class="fan" aria-hidden="true">
+      <img src="img/sample-3.webp" alt="" width="520" height="673">
+      <img src="img/sample-2.webp" alt="" width="520" height="673">
+      <img src="img/sample-1.webp" alt="" width="520" height="673">
+    </div>
+  </section>
+
+  <section class="words" id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><h3>Open</h3><p>Add as many PDFs and pictures as you need. Every page lands on the mat.</p></li>
+      <li><h3>Arrange and edit</h3><p>Drag pages into order, turn, copy, cut or delete them. Open a page to write, highlight, draw, sign, stamp or crop.</p></li>
+      <li><h3>Save</h3><p>Save one PDF, only the pages you picked, or many smaller PDFs in a ZIP file. Your original files stay as they were.</p></li>
+    </ol>
+  </section>
+
+  <section class="words two">
+    <div>
+      <h2>What stays private</h2>
+      <p>The work happens inside your browser. The page is also served with a rule that makes the browser block it from connecting to any other website, and it has no server that takes files.</p>
+      <p>So that you can come back after closing the tab, your open work is kept in this browser's storage. You can turn that off in the View menu, and “Start over” deletes it. On a shared computer, do that before you leave.</p>
+    </div>
+    <div id="limits">
+      <h2>What it does not do</h2>
+      <ul>
+        <li>It does not change words already in a PDF. You add things on top.</li>
+        <li>Highlighting, cropping or covering does not remove what is underneath. Do not use it to hide secrets.</li>
+        <li>A signature here is a drawing of your signature. It is not a certified digital signature.</li>
+        <li>Form boxes become plain page content, and bookmarks are not carried over.</li>
+        <li>Very large files are limited by your device's memory, above all on phones.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-in="start">
+  <p>Made by <a href="https://shalomkarr.com">Shalom Karr</a></p>
+  <nav aria-label="More"><a href="https://github.com/Shalom-Karr/SK-PDF">Source code</a><a href="licenses.html">Licenses</a></nav>
+</footer>
+
+<!-- Editor -->
+<header class="bar" data-in="pages edit" aria-label="Tools">
+  <div class="group">
+    <button type="button" data-open><svg><use href="#i-add"/></svg>Add files</button>
+    <button type="button" data-act="undo" disabled><svg><use href="#i-undo"/></svg>Undo</button>
+    <button type="button" data-act="redo" disabled><svg><use href="#i-redo"/></svg>Redo</button>
+  </div>
+  <div class="group">
+    <button type="button" data-menu="#m-arrange" data-in="pages">Arrange<svg><use href="#i-down"/></svg></button>
+    <button type="button" data-menu="#m-document">Document<svg><use href="#i-down"/></svg></button>
+    <button type="button" data-menu="#m-view">View<svg><use href="#i-down"/></svg></button>
+  </div>
+  <div class="group end">
+    <span id="locked" hidden><svg><use href="#i-lock"/></svg>Password on</span>
+    <label class="name"><span class="vh">File name</span><input id="name" value="document" spellcheck="false" autocomplete="off"><span aria-hidden="true">.pdf</span></label>
+    <button type="button" class="main" data-act="save" data-needs>Save PDF</button>
+    <button type="button" data-menu="#m-save">More ways<span class="vh"> to save</span><svg><use href="#i-down"/></svg></button>
+  </div>
+</header>
+
+<div class="menu" id="m-arrange" popover>
+  <button type="button" data-act="blank"><b>Insert a blank page</b><span>After the selected pages, or at the end</span></button>
+  <button type="button" data-act="byname" data-needs><b>Sort by file name</b><span>A to Z, pages in order inside each file</span></button>
+  <button type="button" data-act="original" data-needs><b>Original order</b><span>The order in which the files were opened</span></button>
+  <button type="button" data-act="reverse" data-needs><b>Reverse the order</b><span>The last page comes first</span></button>
+  <button type="button" data-act="odd" data-needs><b>Select odd pages</b></button>
+  <button type="button" data-act="even" data-needs><b>Select even pages</b></button>
+</div>
+<div class="menu" id="m-document" popover>
+  <button type="button" data-act="numbers" data-needs><b>Page numbers</b><span>Print a number on every page</span></button>
+  <button type="button" data-act="about"><b>Title and author</b><span>Details stored inside the PDF</span></button>
+  <button type="button" data-act="password"><b>Password</b><span>Lock the PDFs you save</span></button>
+  <button type="button" data-act="over"><b>Start over</b><span>Close everything and delete it from this browser</span></button>
+</div>
+<div class="menu" id="m-view" popover>
+  <button type="button" data-act="grid" data-in="pages"><b>Show pages as a grid</b></button>
+  <button type="button" data-act="list" data-in="pages"><b>Show pages as a list</b></button>
+  <label data-in="pages">Page size<input type="range" id="size" min="110" max="340" step="10"></label>
+  <label>Colors<select id="theme"><option value="auto">Same as this device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label class="check"><input type="checkbox" id="keep">Keep my open work in this browser</label>
+  <button type="button" data-act="help"><b>Keyboard shortcuts</b></button>
+</div>
+<div class="menu" id="m-save" popover>
+  <button type="button" data-act="extract" data-needs class="needs-pick"><b>Save the selected pages</b><span>As a PDF of their own</span></button>
+  <button type="button" data-act="split" data-needs><b>Split into several PDFs</b><span>Downloaded together in a ZIP file</span></button>
+  <button type="button" data-act="preview" data-needs><b>Open the result to print</b><span>In a new tab, exactly as it will be saved</span></button>
+</div>
+
+<main id="work" data-in="pages">
+  <h2 class="vh">Pages</h2>
+  <div id="mat" class="mat">
+    <ol id="pages" aria-label="Pages, in order"></ol>
+    <div id="nopages" hidden><p>There are no pages left.</p><button type="button" class="main" data-open><svg><use href="#i-add"/></svg>Add files</button></div>
+  </div>
+  <section id="bar" aria-label="Selected pages">
+    <div class="picking">
+      <p id="count" role="status"></p>
+      <button type="button" data-act="all" data-needs>All</button>
+      <button type="button" data-act="none" data-needs>None</button>
+      <form id="range"><label class="vh" for="rangetext">Select pages by number</label><input id="rangetext" placeholder="1-3, 5" inputmode="text" autocomplete="off"><button>Select</button></form>
+    </div>
+    <div class="acts">
+      <button type="button" data-act="edit"><svg><use href="#i-edit"/></svg>Edit</button>
+      <button type="button" data-act="left"><svg><use href="#i-left"/></svg>Turn left</button>
+      <button type="button" data-act="right"><svg><use href="#i-right"/></svg>Turn right</button>
+      <button type="button" data-act="copy"><svg><use href="#i-copy"/></svg>Duplicate</button>
+      <button type="button" data-act="halve"><svg><use href="#i-halve"/></svg>Cut in half</button>
+      <button type="button" data-act="moveto"><svg><use href="#i-moveto"/></svg>Move to</button>
+      <button type="button" data-act="extract"><svg><use href="#i-extract"/></svg>Extract</button>
+      <button type="button" data-act="delete" class="danger"><svg><use href="#i-delete"/></svg>Delete</button>
+    </div>
+  </section>
+</main>
+
+<div class="menu" id="pagemenu" popover>
+  <button type="button" data-act="edit"><b>Edit this page</b></button>
+  <button type="button" data-act="left"><b>Turn left</b></button>
+  <button type="button" data-act="right"><b>Turn right</b></button>
+  <button type="button" data-act="copy"><b>Duplicate</b></button>
+  <button type="button" data-act="halve"><b>Cut in half, left and right</b></button>
+  <button type="button" data-act="earlier"><b>Move one place earlier</b></button>
+  <button type="button" data-act="later"><b>Move one place later</b></button>
+  <button type="button" data-act="moveto"><b>Move to a page number</b></button>
+  <button type="button" data-act="extract"><b>Save as a PDF of its own</b></button>
+  <button type="button" data-act="delete" class="danger"><b>Delete</b></button>
+</div>
+
+<main id="edit" data-in="edit">
+  <div id="tools" role="toolbar" aria-label="Page tools">
+    <button type="button" id="back"><svg><use href="#i-earlier"/></svg>All pages</button>
+    <button type="button" data-tool="select"><svg><use href="#i-pointer"/></svg>Select</button>
+    <button type="button" data-tool="text"><svg><use href="#i-text"/></svg>Text</button>
+    <button type="button" data-tool="mark"><svg><use href="#i-mark"/></svg>Highlight</button>
+    <button type="button" data-tool="ink"><svg><use href="#i-ink"/></svg>Draw</button>
+    <button type="button" id="signature"><svg><use href="#i-sign"/></svg>Signature</button>
+    <button type="button" id="addpicture"><svg><use href="#i-picture"/></svg>Picture</button>
+    <button type="button" data-menu="#stamps"><svg><use href="#i-stamp"/></svg>Stamp</button>
+    <button type="button" data-tool="crop"><svg><use href="#i-crop"/></svg>Crop</button>
+  </div>
+  <div id="stagewrap">
+    <div id="stage" class="mat"></div>
+    <div id="pager">
+      <button type="button" id="prev">Previous</button><p id="where" role="status"></p><button type="button" id="next">Next</button>
+      <span class="gap"></span>
+      <button type="button" id="turnright"><svg><use href="#i-right"/></svg>Turn</button>
+      <button type="button" id="zoomout" aria-label="Zoom out">−</button><output id="zoomnow">100%</output><button type="button" id="zoomin" aria-label="Zoom in">+</button>
+    </div>
+  </div>
+  <aside id="panel" aria-label="Settings">
+    <p id="hint"></p>
+    <div data-for="text"><label for="words">Text</label><textarea id="words" data-f="text" rows="3" dir="auto" placeholder="Type here"></textarea></div>
+    <div data-for="text" class="row">
+      <label>Font<select data-f="font"><option>Helvetica</option><option>Times</option><option>Courier</option></select></label>
+      <label>Size<input type="number" data-f="size" min="4" max="400"></label>
+    </div>
+    <div data-for="text" class="row toggles">
+      <button type="button" data-f="bold"><b>Bold</b></button><button type="button" data-f="italic"><i>Italic</i></button>
+    </div>
+    <div data-for="text" class="row toggles" role="group" aria-label="Line up the text">
+      <button type="button" data-f="align" data-v="left">Left</button><button type="button" data-f="align" data-v="center">Center</button><button type="button" data-f="align" data-v="right">Right</button>
+    </div>
+    <div data-for="text ink mark" class="row">
+      <label>Color<input type="color" data-f="color"></label>
+      <label data-for="ink">Thickness<input type="number" data-f="width" min="0.5" max="40" step="0.5"></label>
+    </div>
+    <label data-for="text" class="check"><input type="checkbox" data-f="back">White background behind the text</label>
+    <label data-for="text ink mark image">Strength<input type="range" data-f="opacity" min="0.1" max="1" step="0.05"></label>
+    <div data-for="item" class="row">
+      <label>Angle<input type="number" id="angle" min="-360" max="360"></label>
+      <div class="nine" role="group" aria-label="Put it in a corner, on an edge or in the middle">
+        <button type="button" data-at="tl" aria-label="Top left"></button><button type="button" data-at="tc" aria-label="Top middle"></button><button type="button" data-at="tr" aria-label="Top right"></button>
+        <button type="button" data-at="cl" aria-label="Middle left"></button><button type="button" data-at="cc" aria-label="Middle"></button><button type="button" data-at="cr" aria-label="Middle right"></button>
+        <button type="button" data-at="bl" aria-label="Bottom left"></button><button type="button" data-at="bc" aria-label="Bottom middle"></button><button type="button" data-at="br" aria-label="Bottom right"></button>
+      </div>
+    </div>
+    <div data-for="item" class="stack">
+      <button type="button" id="copyitem">Duplicate it</button>
+      <button type="button" id="tosel">Copy to the selected pages</button>
+      <button type="button" id="toall">Copy to every page</button>
+      <button type="button" id="removeitem" class="danger">Remove it</button>
+    </div>
+    <div data-for="tool-crop" class="stack"><button type="button" id="uncrop">Show the whole page again</button></div>
+    <div data-for="picturepage">
+      <label>Brightness<input type="range" id="br" min="0" max="200"></label>
+      <label>Contrast<input type="range" id="ct" min="0" max="200"></label>
+    </div>
+    <div class="things"><h2>Added to this page</h2><p id="nothings">Nothing yet.</p><ul id="things"></ul></div>
+  </aside>
+</main>
+<div id="selbox" hidden><i data-grip="turn"></i><i data-grip="size"></i></div>
+<div class="menu" id="stamps" popover>
+  <button type="button" data-stamp="DRAFT" data-color="#1d56b8"><b>Draft</b></button>
+  <button type="button" data-stamp="APPROVED" data-color="#157a3d"><b>Approved</b></button>
+  <button type="button" data-stamp="CONFIDENTIAL" data-color="#c0261e"><b>Confidential</b></button>
+  <button type="button" data-stamp="COPY" data-color="#8a5a00"><b>Copy</b></button>
+  <button type="button" data-stamp="PAID" data-color="#157a3d"><b>Paid</b></button>
+</div>
+
+<!-- Dialogs -->
+<dialog id="busy" aria-labelledby="busytext"><p id="busytext" role="status">Working</p><div class="track"><i></i></div><button type="button" id="stop">Cancel</button></dialog>
+<dialog id="unlock" aria-labelledby="t1"><form method="dialog"><h2 id="t1">This file needs its password</h2><p><b id="lockname"></b></p><label>Password<input type="password" id="unlockpw" autocomplete="off" required></label><p id="wrong" class="bad" hidden>That password did not open it. Try again.</p><p class="small">The password is used only on this device and is not kept.</p><menu><button type="button" data-close>Leave this file out</button><button class="main" value="ok">Open it</button></menu></form></dialog>
+<dialog id="moveto" aria-labelledby="t2"><form method="dialog"><h2 id="t2">Move the selected pages</h2><label>First of them becomes page number<input type="number" id="place-no" min="1" required></label><menu><button type="button" data-close>Cancel</button><button class="main" value="ok">Move</button></menu></form></dialog>
+<dialog id="numbers" aria-labelledby="t3"><form method="dialog"><h2 id="t3">Page numbers</h2><label class="check"><input type="checkbox" id="n-on">Print page numbers</label><div class="row"><label>Where<select id="n-place"><option value="bottom-center">Bottom middle</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option><option value="top-center">Top middle</option><option value="top-left">Top left</option><option value="top-right">Top right</option></select></label><label>Style<select id="n-format"><option value="n">3</option><option value="of">3 of 12</option><option value="page">Page 3 of 12</option></select></label></div><div class="row"><label>Start at<input type="number" id="n-start" min="0" max="99999" required></label><label>Text size<input type="number" id="n-size" min="6" max="40" required></label></div><menu><button type="button" data-close>Cancel</button><button class="main" value="ok">Apply</button></menu></form></dialog>
+<dialog id="about" aria-labelledby="t4"><form method="dialog"><h2 id="t4">Title and author</h2><p class="small">Readers show these in the file's properties.</p><label>Title<input id="m-title"></label><label>Author<input id="m-author"></label><label>Subject<input id="m-subject"></label><menu><button type="button" data-close>Cancel</button><button class="main" value="ok">Keep</button></menu></form></dialog>
+<dialog id="lock" aria-labelledby="t5"><form method="dialog"><h2 id="t5">Password for the PDFs you save</h2><p>Nobody can open the saved file without it, and nobody can recover it if you forget it.</p><label>Password<input type="password" id="pw1" autocomplete="new-password"></label><label>The same password again<input type="password" id="pw2" autocomplete="new-password"></label><p id="pwbad" class="bad" hidden>The two passwords are not the same.</p><p class="small">Leave both empty to save without a password.</p><menu><button type="button" data-close>Cancel</button><button class="main" value="ok">Set password</button></menu></form></dialog>
+<dialog id="split" aria-labelledby="t6"><form method="dialog"><h2 id="t6">Split into several PDFs</h2><label class="check"><input type="radio" name="how" value="every" checked>A new file every so many pages</label><label class="in">Pages in each file<input type="number" id="every" min="1" value="1"></label><label class="check"><input type="radio" name="how" value="at">New files that start at pages I choose</label><label class="in">Page numbers<input id="at" placeholder="4, 9" autocomplete="off"></label><p id="parts" role="status"></p><menu><button type="button" data-close>Cancel</button><button class="main" value="ok">Split and save</button></menu></form></dialog>
+<dialog id="over" aria-labelledby="t7"><form method="dialog"><h2 id="t7">Close everything?</h2><p>The open pages and your changes are deleted from this browser. Files already on your computer are not touched.</p><menu><button type="button" data-close>Keep working</button><button class="main" value="ok">Delete and start over</button></menu></form></dialog>
+<dialog id="sign" aria-labelledby="t8"><h2 id="t8">Draw your signature</h2><canvas id="pad" width="1200" height="440" aria-label="Signature area"></canvas><div class="row"><label class="check"><input type="radio" name="ink" value="#14181f" checked>Black</label><label class="check"><input type="radio" name="ink" value="#1d3fa8">Blue</label><button type="button" id="wipe">Clear</button></div><p class="small">This places a drawing of your signature. It is not a certified digital signature.</p><menu><button type="button" data-close>Cancel</button><button type="button" class="main" id="place">Put it on the page</button></menu></dialog>
+<dialog id="help" aria-labelledby="t9"><form method="dialog"><h2 id="t9">Keyboard shortcuts</h2>
+<dl><dt>Arrow keys</dt><dd>Go from page to page</dd><dt>Space</dt><dd>Select or unselect the page</dd><dt>Shift + arrows</dt><dd>Select several pages</dd><dt>Alt + arrows</dt><dd>Move the selected pages</dd><dt>Enter</dt><dd>Edit the page</dd><dt>R, Shift + R</dt><dd>Turn right, turn left</dd><dt>Delete</dt><dd>Delete the selection</dd><dt>Ctrl + D</dt><dd>Duplicate</dd><dt>Ctrl + A</dt><dd>Select all pages</dd><dt>Ctrl + Z, Ctrl + Y</dt><dd>Undo, redo</dd><dt>Ctrl + O</dt><dd>Add files</dd><dt>Ctrl + S</dt><dd>Save the PDF</dd></dl><p class="small">While editing a page, arrows move the thing you selected and Esc takes a step back. On a Mac use Command for Ctrl.</p><menu><button class="main">Close</button></menu></form></dialog>
+
+<div id="drop" aria-hidden="true"><p>Drop to add these files</p></div>
+<div id="toasts" role="status"></div>
+<input type="file" id="files" class="vh" tabindex="-1" aria-hidden="true" multiple accept=".pdf,application/pdf,image/*">
+<input type="file" id="picture" class="vh" tabindex="-1" aria-hidden="true" accept="image/*">
+<noscript><p class="noscript">This editor runs in your browser and needs JavaScript.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+site/vendor/** -text
+*.png binary
+*.pdf binary
+*.webp binary
